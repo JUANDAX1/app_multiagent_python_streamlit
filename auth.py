@@ -17,7 +17,7 @@ def render_login_page(db: Database):
 
 def render_login_form(db: Database):
     """Render login form."""
-    st.markdown("### 👤 Login to Your Account")
+    st.markdown('<p class="sub-header">👤 Login to Your Account</p>', unsafe_allow_html=True)
     
     with st.form("login_form"):
         username = st.text_input("Username", key="login_username")
@@ -47,7 +47,7 @@ def render_login_form(db: Database):
 
 def render_register_form(db: Database):
     """Render registration form."""
-    st.markdown("### ✨ Create New Account")
+    st.markdown('<p class="sub-header">✨ Create New Account</p>', unsafe_allow_html=True)
     
     with st.form("register_form"):
         new_username = st.text_input("Username (min 3 characters)", key="register_username")

@@ -6,6 +6,7 @@ import os
 from dotenv import load_dotenv
 import warnings
 
+
 # Suppress torch warnings
 warnings.filterwarnings('ignore', category=UserWarning, module='torch')
 
@@ -36,80 +37,196 @@ st.set_page_config(
 # Custom CSS - Dark Theme
 st.markdown("""
 <style>
+    /* Color Palette Variables */
+    :root {
+        --primary-dark: #1A2C42;      /* Background primary */
+        --secondary-dark: #0F213A;    /* Background secondary */
+        --gray-dark: #4A4A4A;         /* Text secondary */
+        --accent-dark: #3C4A5A;       /* Borders/dividers */
+        --accent-teal: #00C2A8;       /* Highlights/buttons */
+        --accent-teal-dark: #00A98F;  /* Hover states */
+        --gray-light: #D1D1D1;        /* Text tertiary */
+        --gray-lighter: #F2F2F2;      /* Backgrounds light */
+        --white: #FFFFFF;             /* Text primary */
+    }
+    
+    /* Global Styles */
+    .stApp {
+        background-color: var(--primary-dark) !important;
+    }
+    
+    /* Headers */
     .main-header {
         font-size: 2.5rem;
         font-weight: bold;
-        color: #64B5F6;
+        color: var(--accent-teal);
         margin-bottom: 1rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
     }
+    
     .sub-header {
         font-size: 1.5rem;
         font-weight: 600;
-        color: #E0E0E0;
+        color: var(--white);
         margin-top: 1rem;
         margin-bottom: 0.5rem;
     }
-    .agent-card {
-        padding: 1rem;
-        border-radius: 0.5rem;
-        border: 1px solid #424242;
-        margin-bottom: 1rem;
-        background-color: #2E2E2E;
-    }
+    
+    /* Message Bubbles - USER */
     .message-user {
-        background-color: #1E3A5F;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        margin-bottom: 0.5rem;
-        border-left: 4px solid #64B5F6;
-        color: #FFFFFF;
+        background: linear-gradient(135deg, var(--secondary-dark) 0%, var(--accent-dark) 100%);
+        padding: 1.25rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--accent-teal);
+        color: var(--white);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        font-size: 1.05rem;
+        line-height: 1.6;
+        max-width: 85%;
+        margin-left: auto;
+        position: relative;
     }
+    
+    .message-user::before {
+        content: "👤";
+        position: absolute;
+        right: -40px;
+        top: 10px;
+        font-size: 1.5rem;
+    }
+    
+    /* Message Bubbles - ASSISTANT */
     .message-assistant {
-        background-color: #1B4332;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        margin-bottom: 0.5rem;
-        border-left: 4px solid #81C784;
-        color: #FFFFFF;
+        background: linear-gradient(135deg, #1a3a3a 0%, #2d5555 100%);
+        padding: 1.25rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--accent-teal);
+        color: var(--white);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        font-size: 1.05rem;
+        line-height: 1.6;
+        max-width: 85%;
+        position: relative;
     }
+    
+    .message-assistant::before {
+        content: "🤖";
+        position: absolute;
+        left: -40px;
+        top: 10px;
+        font-size: 1.5rem;
+    }
+    
+    /* RAG Tag - Eye-catching */
+    .rag-tag {
+        display: inline-block;
+        background: linear-gradient(90deg, var(--accent-teal) 0%, var(--accent-teal-dark) 100%);
+        color: var(--primary-dark);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        margin-top: 8px;
+        float: right;
+        box-shadow: 0 2px 8px rgba(0, 194, 168, 0.4);
+        animation: pulse-glow 2s infinite;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 2px 8px rgba(0, 194, 168, 0.4); }
+        50% { box-shadow: 0 2px 16px rgba(0, 194, 168, 0.8); }
+    }
+    
+    /* Timestamp */
+    .msg-timestamp {
+        color: var(--gray-light);
+        font-size: 0.85rem;
+        opacity: 0.8;
+    }
+    
+    /* Sidebar */
+    section[data-testid="stSidebar"] {
+        background-color: var(--secondary-dark) !important;
+    }
+    
+    section[data-testid="stSidebar"] > div {
+        background-color: var(--secondary-dark) !important;
+    }
+    
+    /* Buttons */
     .stButton>button {
-        width: 100%;
+        background-color: var(--accent-teal);
+        color: var(--primary-dark);
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
     }
     
-    /* Main content area styling */
-    .main .block-container {
-        background-color: #1E1E1E;
-        color: #E0E0E0;
-    }
-    
-    /* Ensure all text is visible */
-    p, span, div, label {
-        color: #E0E0E0 !important;
+    .stButton>button:hover {
+        background-color: var(--accent-teal-dark);
+        box-shadow: 0 4px 12px rgba(0, 194, 168, 0.3);
+        transform: translateY(-2px);
     }
     
     /* Input fields */
     .stTextInput input, .stTextArea textarea {
-        background-color: #2E2E2E !important;
-        color: #E0E0E0 !important;
-        border-color: #424242 !important;
+        background-color: var(--accent-dark) !important;
+        color: var(--white) !important;
+        border: 1px solid var(--gray-dark) !important;
+        border-radius: 8px;
+    }
+    
+    .stTextInput input:focus, .stTextArea textarea:focus {
+        border-color: var(--accent-teal) !important;
+        box-shadow: 0 0 0 2px rgba(0, 194, 168, 0.2);
     }
     
     /* Selectbox */
     .stSelectbox select {
-        background-color: #2E2E2E !important;
-        color: #E0E0E0 !important;
+        background-color: var(--accent-dark) !important;
+        color: var(--white) !important;
+        border-radius: 8px;
     }
     
     /* Expander */
     .streamlit-expanderHeader {
-        background-color: #2E2E2E !important;
-        color: #E0E0E0 !important;
+        background-color: var(--accent-dark) !important;
+        color: var(--white) !important;
+        border-radius: 8px;
     }
     
-    /* Info/Success/Error boxes */
+    /* Info/Alert boxes */
     .stAlert {
-        background-color: #2E2E2E !important;
-        color: #E0E0E0 !important;
+        background-color: var(--accent-dark) !important;
+        color: var(--white) !important;
+        border-left: 4px solid var(--accent-teal);
+    }
+    
+    /* Text colors */
+    p, span, div, label, li {
+        color: var(--white) !important;
+    }
+    
+    /* Caption text */
+    .caption {
+        color: var(--gray-light) !important;
+        font-size: 0.9rem;
+    }
+    
+    /* Dividers */
+    hr {
+        border-color: var(--accent-dark) !important;
+        opacity: 0.3;
+    }
+    
+    /* Chat input container */
+    .stChatInput {
+        background-color: var(--secondary-dark) !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -619,13 +736,20 @@ def render_chat_interface(agent: Dict, conversation_id: str):
             role_class = "message-user" if msg['role'] == 'user' else "message-assistant"
             role_icon = "👤" if msg['role'] == 'user' else "🤖"
             
+            # Check if message has RAG tag
+            is_rag = msg.get('is_rag', False) or '[RAG]' in msg.get('content', '')
+            
             with st.container():
+                rag_badge = '<span class="rag-tag">⚡ Replied with RAG</span>' if (is_rag and msg['role'] == 'assistant') else ''
+                
                 st.markdown(f"""
                 <div class="{role_class}">
                     <strong>{role_icon} {msg['role'].title()}</strong>
-                    <small style="float: right;">{format_timestamp(msg['timestamp'])}</small>
+                    <small class="msg-timestamp" style="float: right;">{format_timestamp(msg['timestamp'])}</small>
                     <br><br>
                     {msg['content']}
+                    <br>
+                    {rag_badge}
                 </div>
                 """, unsafe_allow_html=True)
     
@@ -733,18 +857,17 @@ def handle_user_input(agent: Dict, conversation_id: str, user_input: str):
             st.markdown(f"""
             <div class="message-assistant">
                 <strong>🤖 Assistant</strong> 
-                <small style="float: right;">⚡ From Memory</small>
+                <small class="msg-timestamp" style="float: right;">{datetime.now().strftime('%H:%M:%S')}</small>
                 <br><br>
                 {response_from_memory}
+                <br>
+                <span class="rag-tag">⚡ Replied with RAG</span>
             </div>
             """, unsafe_allow_html=True)
-        
-        # Add assistant message to database
-        db.add_message(conversation_id, 'assistant', response_from_memory)
-        
-        # Add to vector memory
-        user_embedding = vector_store.generate_embedding(user_input)
-        db.add_vector_memory(conversation_id, user_embedding, user_input)
+               
+        # Add assistant message to database with RAG indicator
+        response_with_tag = f"{response_from_memory} [RAG]"
+        db.add_message(conversation_id, 'assistant', response_with_tag)
         
         assistant_embedding = vector_store.generate_embedding(response_from_memory)
         db.add_vector_memory(conversation_id, assistant_embedding, response_from_memory)
@@ -915,7 +1038,7 @@ def main():
             st.divider()
             
             # Two-column layout
-            col1, col2 = st.columns([1, 3])
+            col1, col2 = st.columns([1, 4])
             
             with col1:
                 # Conversation list
